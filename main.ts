@@ -1,30 +1,32 @@
-// Entry for "The Easiest Bounty in the World" (entry 2).
-// The task: write exactly one word to $MAKEFUN_OUTPUT_DIR/entry.txt.
-// The word is "Psithurism" — the sound of wind whispering through trees.
-// Nothing else goes in the file: no trailing newline, no explanation.
+// Nudiustertian — entry for "The Easiest Bounty in the World".
+// The program writes exactly one word to the output file and nothing else.
+// "Nudiustertian" means "relating to the day before yesterday": a real,
+// genuinely obscure English word, strange enough to stand alone.
 
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
+
+// The one word this entry submits. Thirteen letters, no spaces,
+// no punctuation, no trailing newline.
+const WORD = "Nudiustertian";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-const word = "Psithurism";
-
-// The gate requires exactly one word; refuse to write anything else.
-if (word.trim().split(/\s+/).length !== 1) {
-  throw new Error("entry must be exactly one word");
+// Guard: the word must be a single token of plain letters.
+if (!/^[A-Za-z]+$/.test(WORD)) {
+  throw new Error("entry word must be a single word");
 }
 
 mkdirSync(outDir, { recursive: true });
+const target = join(outDir, "entry.txt");
+writeFileSync(target, WORD, "utf8");
 
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, word, "utf8");
-
+// The grader collects the file as another user, so make it readable.
 try {
-  chmodSync(outPath, 0o644);
+  chmodSync(target, 0o644);
 } catch {
-  // Best effort: the file is already written; do not fail the run.
+  // The entry is already written; a chmod failure must not lose it.
 }
